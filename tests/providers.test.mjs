@@ -157,3 +157,61 @@ async function collect(stream) {
   for await (const chunk of stream) output += chunk;
   return output;
 }
+
+
+test("OpenAI stream parser handles JSON split across arbitrary transport chunks", async (t) => {
+  process.env.OPENAI_API_KEY = "test-openai-key";
+  t.after(() => restoreKeys());
+  const frame = 'data: {"choices":[{"delta":{"content":"fragmented"}}]}\\r\\n\\r\\ndata: [DONE]\\r\\n\\r\\n';
+  const bytes = new TextEncoder().encode(frame);
+  const chunks = [bytes.slice(0, 11), bytes.slice(11, 37), bytes.slice(37, 59), bytes.slice(59)];
+  t.mock.method(globalThis, "fetch", async () => new Response(new ReadableStream({
+    start(controller) {
+      for (const chunk of chunks) controller.enqueue(chunk);
+      controller.close();
+    },
+  }), { status: 200, headers: { "content-type": "text/event-stream" } }));
+  assert.equal(
+    await collect(streamReply("openai", "gpt-4o-mini", [{ role: "user", content: "Hi" }])),
+    "fragmented",
+  );
+});
+
+test("stream decoder preserves a UTF-8 character split between network chunks", async (t) => {
+  process.env.OPENAI_API_KEY = "test-openai-key";
+  t.after(() => restoreKeys());
+  const frame = 'data: {"choices":[{"delta":{"content":"नेपाल"}}]}\\n\\ndata: [DONE]\\n\\n';
+  const bytes = new TextEncoder().encode(frame);
+  const marker = new TextEncoder().encode("पा")[0];
+  const splitAt = bytes.findIndex((byte, index) => byte === marker && index > 0);
+  assert.ok(splitAt > 0);
+  t.mock.method(globalThis, "fetch", async () => new Response(new ReadableStream({
+    start(controller) {
+      controller.enqueue(bytes.slice(0, splitAt + 1));
+      controller.enqueue(bytes.slice(splitAt + 1));
+      controller.close();
+    },
+  }), { status: 200, headers: { "content-type": "text/event-stream" } }));
+  assert.equal(
+    await collect(streamReply("openai", "gpt-4o-mini", [{ role: "user", content: "Hi" }])),
+    "नेपाल",
+  );
+});
+
+test("stream parser accepts CRLF delimiters split across transport chunks", async (t) => {
+  process.env.OPENAI_API_KEY = "test-openai-key";
+  t.after(() => restoreKeys());
+  const first = new TextEncoder().encode('data: {"choices":[{"delta":{"content":"CRLF"}}]}\\r');
+  const second = new TextEncoder().encode('\\n\\r\\ndata: [DONE]\\r\\n\\r\\n');
+  t.mock.method(globalThis, "fetch", async () => new Response(new ReadableStream({
+    start(controller) {
+      controller.enqueue(first);
+      controller.enqueue(second);
+      controller.close();
+    },
+  }), { status: 200, headers: { "content-type": "text/event-stream" } }));
+  assert.equal(
+    await collect(streamReply("openai", "gpt-4o-mini", [{ role: "user", content: "Hi" }])),
+    "CRLF",
+  );
+});
