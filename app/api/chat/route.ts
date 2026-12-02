@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { generateReply, hasProviderKey, streamReply, type Provider } from "@/lib/ai/providers";
 import { createClient } from "@/lib/supabase/server";
+import { formatSseEvent } from "@/lib/ai/sse";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -162,7 +163,7 @@ export async function POST(request: Request) {
       async start(controller) {
         const send = (event: string, payload: Record<string, unknown>) => {
           if (abortController.signal.aborted) return;
-          controller.enqueue(encoder.encode(`event: ${event}\\ndata: ${JSON.stringify(payload)}\\n\\n`));
+          controller.enqueue(encoder.encode(formatSseEvent(event, payload)));
         };
         let reply = "";
         try {
