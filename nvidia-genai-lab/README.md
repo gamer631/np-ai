@@ -1,18 +1,24 @@
-# NVIDIA GenAI Lab — Independent Course Project
+# NIL GenAI Lab — Independent Course Project
 
-An interactive learning environment for Generative AI and Large Language Models, designed as a practical companion to an LLM learning track. This is an independent educational project and is **not affiliated with, sponsored by, or endorsed by NVIDIA**.
+An interactive learning environment for Generative AI and Large Language Models. It includes a built-in local assistant API, so the core chat experience works without NVIDIA credentials, paid API subscriptions, or third-party inference calls.
+
+This is an independent educational project and is **not affiliated with, sponsored by, or endorsed by NVIDIA**.
 
 ## Features
 - Responsive dark research-lab interface
-- LLM conversation workspace with guided starter prompts
-- Adjustable temperature and model selection
-- Learning roadmap covering transformers, tokens, embeddings, prompting, fine-tuning, RAG and evaluation
-- Demo mode works without credentials
-- Streaming NVIDIA hosted inference through the Nemotron 3.5 Super VL model, including image URL input
-- Input validation, bounded message sizes, server-only API key and safe error responses
+- Built-in `POST /api/chat` local assistant API
+- Streaming chat responses using Server-Sent Events
+- Topic guidance for LLMs, Transformers, tokens, embeddings, prompt engineering, fine-tuning, RAG, machine learning, Python and API design
+- Conversation context from recent messages
+- No API key or external model required for the built-in assistant
+- Learning roadmap covering core generative AI concepts
+- Input validation and bounded message sizes
+
+## Important limitation
+The built-in engine is a lightweight, rule-and-knowledge-based educational assistant. It is **not** a trained large language model and does not provide Nemotron-level open-ended reasoning, image understanding, web browsing, or code execution. Image URLs are accepted by the interface but cannot be interpreted by the offline engine. A self-hosted model can be connected later behind the same API route.
 
 ## Stack
-Next.js 15, React 19, TypeScript, CSS and NVIDIA hosted inference API (optional).
+Next.js 15, React 19, TypeScript and a local server-side TypeScript response engine.
 
 ## Run locally
 ```bash
@@ -22,17 +28,13 @@ npm run dev
 ```
 Open http://localhost:3000.
 
-## Enable live inference
-Create a server-side environment variable named `NVIDIA_API_KEY` using an API key issued through NVIDIA's developer platform. Never expose this key in a `NEXT_PUBLIC_*` variable or commit it to Git. The API route uses the NVIDIA Integrate chat-completions endpoint with `nvidia/nemotron-3.5-super-vl-120b-a12b` by default. It supports streamed text responses and HTTPS image URLs for vision prompts. Model availability and access depend on your NVIDIA account and current catalog.
-
-Without this variable, the learning interface remains available, but live chat requests return a configuration error until the key is added.
+No environment variables are required for local assistant mode.
 
 ## Deploy to Vercel
 1. Import this GitHub repository into Vercel.
 2. Set the **Root Directory** to `nvidia-genai-lab`.
 3. Keep the framework preset as Next.js.
-4. Add `NVIDIA_API_KEY` in Project Settings → Environment Variables if live inference is desired.
-5. Deploy.
+4. Deploy. No API key is required for the built-in local assistant.
 
 ## Learning roadmap
 1. Foundations of generative AI
