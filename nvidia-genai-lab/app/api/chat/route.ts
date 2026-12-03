@@ -23,6 +23,13 @@ function answerLocally(messages: ChatMessage[], imageUrl: string): string {
   if (!latest) return "Hello! I'm NIL Local AI, the built-in assistant for this GenAI learning lab. Ask me about LLMs, Transformers, RAG, Python, machine learning, APIs, or prompt engineering.";
   if (/^(hi|hello|hey|namaste|नमस्ते)[!. ]*$/i.test(latest)) return "Hello! Welcome to the GenAI Lab. What would you like to learn or build today?";
   if (/what can you do|help|capabilities|who are you/i.test(query)) return "I'm **NIL Local AI**, the project's built-in, no-key assistant. I can explain core AI and software topics, help structure projects, suggest Python examples, and guide your learning. I run locally within this app using a lightweight knowledge-and-reasoning engine—not a downloaded neural-network model. I don't browse the web or inspect images in this mode.";
+  if (/^(why|how|example|give me an example|show me|continue|go deeper|explain more|in python|code example)\\b/.test(query)) {
+    const earlierUser = [...messages.slice(0, -1)].reverse().find((m) => m.role === "user")?.content?.toLowerCase() ?? "";
+    const earlierTopic = topics.find((item) => item.terms.some((term) => earlierUser.includes(term)));
+    if (earlierTopic) {
+      return `## Continuing: ${earlierTopic.title}\\n\\nYou asked a follow-up about ${earlierTopic.title.toLowerCase()}. Here's a practical way to think about it:\\n\\n- Start with the input and identify what information the system receives.\\n- Break the process into small steps and inspect the output of each step.\\n- Test with a simple example, then change one variable at a time.\\n\\nFor a hands-on exercise, build a tiny version of this concept in Python and compare its output with your expected result. Ask me for a specific code example if you want to implement it.`;
+    }
+  }
   const topic = topics.find((item) => item.terms.some((term) => query.includes(term)));
   if (topic) return `## ${topic.title}\n\n${topic.answer}\n\n**Want to go deeper?** Ask for a beginner example, a Python implementation, a diagram description, or a small hands-on exercise.`;
   if (/thank/.test(query)) return "You're welcome! Keep experimenting—small, testable projects are one of the best ways to learn AI.";
