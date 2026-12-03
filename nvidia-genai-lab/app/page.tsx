@@ -39,7 +39,7 @@ export default function Home() {
     const image = imageUrl.trim();
     if ((!text && !image) || busy) return;
     const displayText = text || "Describe this image.";
-    setMessages((old) => [...old, { role: "user", content: image ? displayText + "\\n[Image: " + image + "]" : displayText }, { role: "assistant", content: "" }]);
+    setMessages((old) => [...old, { role: "user", content: image ? displayText + "\n[Image: " + image + "]" : displayText }, { role: "assistant", content: "" }]);
     setPrompt("");
     setImageUrl("");
     setBusy(true);
@@ -60,10 +60,10 @@ export default function Home() {
         const { value: chunk, done } = await reader.read();
         if (done) break;
         buffer += decoder.decode(chunk, { stream: true });
-        const events = buffer.split("\\n\\n");
+        const events = buffer.split("\n\n");
         buffer = events.pop() || "";
         for (const event of events) {
-          const line = event.split("\\n").find((item) => item.startsWith("data: "));
+          const line = event.split("\n").find((item) => item.startsWith("data: "));
           if (!line) continue;
           const payload = line.slice(6);
           if (payload === "[DONE]") continue;
