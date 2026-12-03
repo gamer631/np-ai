@@ -80,7 +80,7 @@ export default function Home() {
       if (!answer) throw new Error("The model returned an empty response.");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Request failed.";
-      setMessages((old) => old.map((item, index) => index === old.length - 1 ? { ...item, content: "Live inference error: " + message } : item));
+      setMessages((old) => old.map((item, index) => index === old.length - 1 ? { ...item, content: "Local assistant error: " + message } : item));
       setMode("local");
     } finally { setBusy(false); }
   }
