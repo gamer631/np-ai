@@ -8,7 +8,7 @@ An interactive learning environment for Generative AI and Large Language Models,
 - Adjustable temperature and model selection
 - Learning roadmap covering transformers, tokens, embeddings, prompting, fine-tuning, RAG and evaluation
 - Demo mode works without credentials
-- Optional server-side NVIDIA hosted inference integration through NVIDIA NIM-compatible chat completions
+- Streaming NVIDIA hosted inference through the Nemotron 3.5 Super VL model, including image URL input
 - Input validation, bounded message sizes, server-only API key and safe error responses
 
 ## Stack
@@ -23,7 +23,7 @@ npm run dev
 Open http://localhost:3000.
 
 ## Enable live inference
-Create a server-side environment variable named `NVIDIA_API_KEY` using an API key issued through NVIDIA's developer platform. Never expose this key in a `NEXT_PUBLIC_*` variable or commit it to Git. The API route uses the NVIDIA Integrate endpoint and the selected model ID. Model availability and access depend on your NVIDIA account and current catalog.
+Create a server-side environment variable named `NVIDIA_API_KEY` using an API key issued through NVIDIA's developer platform. Never expose this key in a `NEXT_PUBLIC_*` variable or commit it to Git. The API route uses the NVIDIA Integrate chat-completions endpoint with `nvidia/nemotron-3.5-super-vl-120b-a12b` by default. It supports streamed text responses and HTTPS image URLs for vision prompts. Model availability and access depend on your NVIDIA account and current catalog.
 
 Without this variable the app remains in demo mode.
 
