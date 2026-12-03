@@ -25,7 +25,7 @@ Open http://localhost:3000.
 ## Enable live inference
 Create a server-side environment variable named `NVIDIA_API_KEY` using an API key issued through NVIDIA's developer platform. Never expose this key in a `NEXT_PUBLIC_*` variable or commit it to Git. The API route uses the NVIDIA Integrate chat-completions endpoint with `nvidia/nemotron-3.5-super-vl-120b-a12b` by default. It supports streamed text responses and HTTPS image URLs for vision prompts. Model availability and access depend on your NVIDIA account and current catalog.
 
-Without this variable the app remains in demo mode.
+Without this variable, the learning interface remains available, but live chat requests return a configuration error until the key is added.
 
 ## Deploy to Vercel
 1. Import this GitHub repository into Vercel.
